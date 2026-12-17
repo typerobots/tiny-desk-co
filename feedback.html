@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tiny Desk Co. - Help Us Improve</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 40px auto;
+      padding: 20px;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    h1 { color: #2D3436; text-align: center; }
+    .form-group { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 5px; font-weight: 600; }
+    input, textarea, select { width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 8px; font-size: 1rem; }
+    button {
+      width: 100%;
+      padding: 15px;
+      margin-top: 10px;
+      background: linear-gradient(135deg, #55A630 0%, #4CAF50 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎮 Help Us Improve Tiny Desk Co.</h1>
+  
+  <div class="form-group">
+    <label>Browser:</label>
+    <select id="browser">
+      <option>Chrome</option>
+      <option>Firefox</option>
+      <option>Safari</option>
+      <option>Edge</option>
+    </select>
+  </div>
+  
+  <div class="form-group">
+    <label>Bugs or issues encountered:</label>
+    <textarea id="bugs" rows="4" placeholder="Describe any problems you experienced..."></textarea>
+  </div>
+  
+  <div class="form-group">
+    <label>Satisfaction with core mechanics (1-10):</label>
+    <input type="number" min="1" max="10" value="10">
+  </div>
+  
+  <div class="form-group">
+    <label>One thing you liked most:</label>
+    <input type="text" placeholder="e.g., satisfying animations, intuitive UI...">
+  </div>
+  
+  <div class="form-group">
+    <label>One thing that confused or frustrated you:</label>
+    <input type="text" placeholder="e.g., score not showing at start...">
+  </div>
+  
+  <button onclick="submitFeedback()">Submit Feedback</button>
+  
+  <script>
+  function submitFeedback() {
+    const browser = document.getElementById('browser').value;
+    const bugs = document.getElementById('bugs').value.trim();
+    if (!bugs) { alert('Please describe any issues you encountered!'); return; }
+    
+    // Redirect to main game with feedback prompt
+    window.location.href = 'https://typerobots.github.io/tiny-desk-co/';
+  }
+  </script>
+</body>
+</html>
