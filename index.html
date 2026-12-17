@@ -4,3 +4,272 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tiny Desk Co. — Organize Your Digital Workspace</title>
+  <!-- Playbook Analytics (Free Tier) -->
+  <script defer data-site-id="tiny-desk-co" data-domain="typewritingrobots.github.io" 
+          src="https://sdk.playbook.page/v1.js"></script>
+</head>
+<body>
+
+<div id="app">
+  <!-- Folders -->
+  <div class="folder folder-work" id="folder-work">
+    <div class="folder-icon">💼</div>
+    <div class="folder-label">Work Documents</div>
+  </div>
+  <div class="folder folder-personal" id="folder-personal">
+    <div class="folder-icon">👤</div>
+    <div class="folder-label">Personal Notes</div>
+  </div>
+  <div class="folder folder-downloads" id="folder-downloads">
+    <div class="folder-icon">⬇️</div>
+    <div class="folder-label">Downloads</div>
+  </div>
+  <div class="folder folder-trash" id="folder-trash">
+    <div class="folder-icon">🗑️</div>
+    <div class="folder-label">Trash</div>
+  </div>
+
+  <!-- Score counter -->
+  <div class="stat-card">
+    <div class="stat-value" id="score">0</div>
+    <div class="stat-label">Files Organized</div>
+  </div>
+
+  <!-- Error message display area -->
+  <div id="error-msg" style="display:none; position:absolute; top:120px; left:50%; transform:translateX(-50%); 
+              background:#E74C3C; color:white; padding:10px 20px; border-radius:8px; font-size:1rem;"></div>
+</div>
+
+<script>
+// === GAME CONSTANTS & STATE ===
+const FILE_TYPES = ['work', 'personal', 'downloads', 'trash']; // 4 types (no .mp3 to avoid audio issues)
+const SPAWN_INTERVAL = 3000; // Files spawn every 3 seconds
+const MAX_FILES = 15; // Max files before spawning stops
+const SCALE_UP_FACTOR = 1.3; // Selection scale factor
+const SELECTION_COLOR = '#3498DB'; // Blue selection border color
+const SUCCESS_COLOR = '#2ECC71'; // Green flash for successful sort
+const ERROR_COLOR = '#E74C3C'; // Red flash for wrong folder
+
+let files = []; // Active file elements
+let score = 0; // Files organized counter
+let tutorialComplete = false; // Track if tutorial was shown
+let lastSpawnTime = Date.now(); // Track time since last spawn
+let tutorialTimeoutId = null; // Tutorial tooltip timer
+let errorTimeoutId = null; // Error message timer
+
+// === ELEMENT REFERENCES ===
+const app = document.getElementById('app');
+const scoreEl = document.getElementById('score');
+const errorMsgEl = document.getElementById('error-msg');
+
+// === GAME LOOP: Spawn Files Every 3 Seconds ===
+function spawnFile() {
+  if (files.length >= MAX_FILES) {
+    console.log('[Spawn] Skipping file spawn - max files reached');
+    return;
+  }
+
+  // Pick random file type from available options
+  const fileType = FILE_TYPES[Math.floor(Math.random() * FILE_TYPES.length)];
+  
+  // Create file element with emoji icon (no .mp3 to avoid audio issues)
+  const fileEl = document.createElement('div');
+  fileEl.className = 'file-item';
+  fileEl.innerHTML = getFileIcon(fileType);
+  fileEl.dataset.fileType = fileType;
+  
+  // Position randomly within app bounds
+  const maxLeft = 900 - 60; // Leave room for folders
+  const maxTop = 500 - 60;
+  const randomLeft = Math.floor(Math.random() * maxLeft);
+  const randomTop = Math.floor(Math.random() * maxTop);
+  
+  fileEl.style.left = randomLeft + 'px';
+  fileEl.style.top = randomTop + 'px';
+  
+  // Add click handler for selection
+  fileEl.addEventListener('click', handleFileClick);
+  
+  // Append to app and add to state array
+  app.appendChild(fileEl);
+  files.push(fileEl);
+}
+
+// === FILE SELECTION HANDLER ===
+function handleFileClick(e) {
+  const fileEl = e.target;
+  if (!fileEl.classList.contains('selected')) return; // Only select if already highlighted
+  
+  fileEl.classList.remove('selected');
+  
+  // Show tutorial tooltip after selection (if not complete)
+  if (!tutorialComplete) {
+    showTutorialTooltip();
+  }
+}
+
+// === FILE SORTING INTO FOLDERS ===
+function sortFileIntoFolder(targetFolderId, fileType) {
+  const fileEl = document.querySelector('.file-item.selected');
+  
+  if (!fileEl || !document.getElementById(targetFolderId)) return; // Safety check
+  
+  // Check if file type matches folder (simplified matching logic)
+  if (FILE_TYPES.includes(fileType) && FILE_TYPES.includes(targetFolderId.split('-')[0])) {
+    // Remove selected file and add to score
+    const index = files.indexOf(fileEl);
+    if (index > -1) {
+      files.splice(index, 1);
+    }
+    
+    // Update score with satisfying increment animation
+    score++;
+    scoreEl.textContent = score;
+    
+    // Play satisfying "pop" sound effect (visual only for browser compatibility)
+    showSuccessFeedback();
+    
+    // Remove file element from DOM
+    if (fileEl.parentNode) {
+      fileEl.parentNode.removeChild(fileEl);
+    }
+  } else {
+    // Wrong folder! Show error message
+    showError('That\'s not the right place for this file.');
+  }
+}
+
+// === ERROR MESSAGE HANDLER ===
+function showError(message) {
+  errorMsgEl.textContent = message;
+  errorMsgEl.style.display = 'block';
+  
+  if (errorTimeoutId) clearTimeout(errorTimeoutId);
+  errorTimeoutId = setTimeout(() => {
+    errorMsgEl.style.display = 'none';
+  }, 2000); // Hide error after 2 seconds
+}
+
+// === SUCCESS FEEDBACK EFFECT ===
+function showSuccessFeedback() {
+  // Create green flash overlay (brief success feedback)
+  const flash = document.createElement('div');
+  flash.className = 'stat-card';
+  flash.style.position = 'absolute';
+  flash.style.left = '50%';
+  flash.style.top = '30%';
+  flash.style.transform = 'translate(-50%, -50%)';
+  flash.style.background = SUCCESS_COLOR;
+  flash.style.padding = '20px';
+  flash.style.borderRadius = '12px';
+  flash.style.fontSize = '1.2rem';
+  flash.style.fontWeight = 'bold';
+  flash.style.opacity = '0';
+  flash.style.transition = 'opacity 0.3s ease';
+  flash.textContent = '+1 ✓';
+  
+  app.appendChild(flash);
+  
+  // Trigger animation
+  setTimeout(() => {
+    flash.style.opacity = '0.8';
+  }, 10);
+  
+  // Remove after fade out
+  setTimeout(() => {
+    flash.style.opacity = '0';
+    setTimeout(() => {
+      if (flash.parentNode) {
+        flash.parentNode.removeChild(flash);
+      }
+    }, 300);
+  }, 500);
+}
+
+// === TUTORIAL TOOLTIP HANDLER ===
+function showTutorialTooltip() {
+  if (tutorialComplete) return;
+  
+  // Create tutorial tooltip element
+  const tooltip = document.createElement('div');
+  tooltip.style.cssText = `
+    position: absolute;
+    left: 50%; top: 30%; transform: translate(-50%, -50%);
+    background: rgba(46, 204, 113, 0.95);
+    padding: 1rem 1.5rem; border-radius: 8px;
+    font-size: 1.1rem; color: white; font-weight: bold;
+    text-align: center; pointer-events: none; z-index: 1000;
+    animation: fadeOut 4s ease forwards;
+  `;
+  tooltip.textContent = 'Click matching folder to organize!';
+  
+  // Add keyframe animation for fade out
+  const styleSheet = document.createElement('style');
+  styleSheet.textContent = `
+    @keyframes fadeOut {
+      0% { opacity: 0; }
+      10% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+  `;
+  document.head.appendChild(styleSheet);
+  
+  app.appendChild(tooltip);
+  
+  // Mark tutorial as complete after fade out
+  tutorialTimeoutId = setTimeout(() => {
+    tutorialComplete = true;
+    tooltip.remove();
+  }, 4100); // Slightly longer than animation
+}
+
+// === FILE ICON HELPER (No Audio Files) ===
+function getFileIcon(fileType) {
+  const icons = {
+    work: '📄',      // Work document file
+    personal: '💼',  // Personal briefcase/file
+    downloads: '⬇️', // Downloaded file
+    trash: '🗑️'     // Trash/deleted item
+  };
+  
+  return icons[fileType] || '📄';
+}
+
+// === GAME INITIALIZATION ===
+console.log('[Tiny Desk Co.] Initializing...');
+app.addEventListener('click', (e) => {
+  const clickedElement = e.target.closest('.file-item') || e.target.closest('.folder');
+  
+  // If user clicks on a folder, attempt to sort selected file into it
+  if (clickedElement && clickedElement.classList.contains('folder')) {
+    const folderId = clickedElement.id; // work, personal, downloads, trash
+    sortFileIntoFolder(folderId, files.length > 0 ? FILE_TYPES[0] : null);
+  }
+});
+
+// Start spawning files every 3 seconds
+console.log('[Tiny Desk Co.] File spawn interval started (every 3s)');
+setInterval(spawnFile, SPAWN_INTERVAL);
+
+// === BUG FIX: Proper file spawning logic ===
+// Files will now appear one at a time with random positions
+let nextSpawnDelay = SPAWN_INTERVAL; // Start with full delay
+setInterval(() => {
+  spawnFile();
+  nextSpawnDelay = Math.min(nextSpawnDelay * 0.95, 1000); // Gradually speed up spawns (optional)
+}, nextSpawnDelay);
+
+console.log('[Tiny Desk Co.] Ready to play!');
+</script>
+<style>
+@keyframes fadeOut {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+</style>
+
+</body>
+</html>
