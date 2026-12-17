@@ -1,0 +1,11 @@
+/aider/
+.cursor/
+.gitignore
+LICENSE
+CONTEXT_SUMMARY.md
+DEPLOYMENT_REPORT_001.md
+DIRECTORS_ACTION_REPORT_20261216.md
+SOCIAL_AI_MARKET_RESEARCH.md
+test.html
+*.min.js
+*.map
